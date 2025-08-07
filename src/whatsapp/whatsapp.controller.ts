@@ -1,5 +1,5 @@
 import { ApiTags } from '@nestjs/swagger';
-import { Controller, Logger, Get, Post, Query, Body } from '@nestjs/common';
+import { Controller, Logger, Get, Post, Query, Body, Header } from '@nestjs/common';
 
 import { BASE_API_VERSION_V1 } from '../constant';
 import { WhatsAppService } from './whatsapp.service';
@@ -19,6 +19,9 @@ export class WhatsAppController {
   }
 
   @Get()
+  @Header('Access-Control-Allow-Origin', '*')
+  @Header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+  @Header('Access-Control-Allow-Headers', 'Content-Type, Authorization, Accept')
   async getNotification(@Query('mobileNo') mobileNo: String) {
     this.logger.log(`GET: Send Notification ${mobileNo}`)
 
@@ -37,6 +40,9 @@ export class WhatsAppController {
   }
 
   @Post()
+  @Header('Access-Control-Allow-Origin', '*')
+  @Header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+  @Header('Access-Control-Allow-Headers', 'Content-Type, Authorization, Accept')
   async postNotification(@Body() requestBody) {
     this.logger.log(`POST: Send Notification ${JSON.stringify(requestBody)}`)
     const { mobileNo, body } = requestBody;
@@ -49,6 +55,9 @@ export class WhatsAppController {
 
   // Post API for Campaign Notification
   @Post('campaign')
+  @Header('Access-Control-Allow-Origin', '*')
+  @Header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+  @Header('Access-Control-Allow-Headers', 'Content-Type, Authorization, Accept')
   async postCampaignNotification(@Body() requestBody: CampaignNotificationRequestBody ) {
     this.logger.log(`POST: Send Campaign Notification ${JSON.stringify(requestBody)}`)
     const { mobileNo, params, campaignId } = requestBody;
@@ -58,11 +67,17 @@ export class WhatsAppController {
   }
 
   @Get('templetes')
+  @Header('Access-Control-Allow-Origin', '*')
+  @Header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+  @Header('Access-Control-Allow-Headers', 'Content-Type, Authorization, Accept')
   async getTempletes() {
     return (await this.whatsAppService.getWhatsAppTempletes());
   }
 
   @Post('sendMeassage')
+  @Header('Access-Control-Allow-Origin', '*')
+  @Header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+  @Header('Access-Control-Allow-Headers', 'Content-Type, Authorization, Accept')
   async sendMessage(@Body() body) {
     this.logger.log(`POST: Send Message ${JSON.stringify(body)}`);
     const { mobileNumber, templateName,campaignName } = body;
@@ -72,6 +87,9 @@ export class WhatsAppController {
   }
 
   @Get('campaigns')
+  @Header('Access-Control-Allow-Origin', '*')
+  @Header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+  @Header('Access-Control-Allow-Headers', 'Content-Type, Authorization, Accept')
   async getCampaigns() {
     return this.whatsAppService.getCampaigns();
   }
