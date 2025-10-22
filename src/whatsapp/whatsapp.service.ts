@@ -1,18 +1,18 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { MongoClient } from 'mongodb';
 import axios from 'axios';
+import { MongoService } from './mongoService';
 
 @Injectable()
 export class WhatsAppService {
   private readonly logger: Logger = new Logger(WhatsAppService.name);
 
+  constructor(private readonly mongoService: MongoService) {}
+
   async getWhatsAppTempletes() {
-    let client;
-    const mongoUrl = `mongodb://db.aairavx.com/whatsapp_campaign`;
-    client = new MongoClient(mongoUrl, {});
-    await client.connect();
-    const db = client.db('whatsapp_campaign');
-    const templetes = await db.collection('templates').find({}).toArray();
+    const connection = await this.mongoService.getConnection();
+    const templetes = await connection.db.collection('templates').find().toArray();
+    // console.log('templetes',templetes)
     return templetes;
   }
 
@@ -51,7 +51,7 @@ export class WhatsAppService {
           ]
         }
       ]
-    } else if (templateName = 'video_consultation_cnf_user') {
+    } else if (templateName === 'video_consultation_cnf_user') {
 
       templateName = 'video_consultation_cnf_user';
       body = [
@@ -89,7 +89,7 @@ export class WhatsAppService {
           ]
         }
       ]
-    } else if (templateName = 'inclinic_consult_cnf_user') {
+    } else if (templateName === 'inclinic_consult_cnf_user') {
       templateName = 'inclinic_consult_cnf_user';
       body = [
         {
@@ -147,10 +147,8 @@ export class WhatsAppService {
           }
         );
 
-        const campaignsClient = new MongoClient('mongodb://db.aairavx.com/whatsapp_campaign', {});
-        await campaignsClient.connect();
-        const campaignsDb = campaignsClient.db('whatsapp_campaign');
-        const res = await campaignsDb.collection('campaigns').insertOne({
+        const connection = await this.mongoService.getConnection();
+        const res = await connection.db.collection('campaigns').insertOne({
           campaignName,
           templateName,
           phoneNumber: `+91${mobileNo}`,
@@ -193,7 +191,6 @@ export class WhatsAppService {
         });
 
         console.log(`Message sent to ${mobileNo} and saved to DB`);
-        await campaignsClient.close();
       } catch (error) {
         console.error(`Error processing ${mobileNo}:`, error);
         results.push({
@@ -211,11 +208,8 @@ export class WhatsAppService {
   }
 
   async getCampaigns() {
-    const client = new MongoClient('mongodb://db.aairavx.com/whatsapp_campaign', {});
-    await client.connect();
-    const db = client.db('whatsapp_campaign');
-    const campaigns = await db.collection('campaigns').find({}).toArray();
-    await client.close();
+    const connection = await this.mongoService.getConnection();
+    const campaigns = await connection.db.collection('campaigns').find({}).toArray();
 
     // Group campaigns by campaignName and templateName
     const grouped = campaigns.reduce((acc, campaign) => {
