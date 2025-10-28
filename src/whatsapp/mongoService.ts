@@ -40,10 +40,11 @@ export class MongoService {
                 if (this.configService.get<string>('SSH_TUNNEL') === 'true') {
                     const tunnel = await this.secretManagerService.sshTunnel();
                     // console.log(`SSH tunnel established on ${tunnel.localHost}:${tunnel.localPort}`)
-                    mongoUrl = `mongodb://${tunnel.localHost}:${tunnel.localPort}/whatsapp_campaign`;
+                    mongoUrl = `mongodb://admin:Aairavx%40142804@${tunnel.localHost}:${tunnel.localPort}/whatsapp_campaign?authSource=admin`;
+                    // console.log('Mongo URL with SSH Tunnel:', mongoUrl);
                 } else {
-                    const domain = '172.31.60.117:27017'
-                    mongoUrl = `mongodb://${domain}/whatsapp_campaign`;
+                    const domain = 'avx.prod-db.aairavx.com'
+                    mongoUrl = `mongodb://admin:Aairavx%40142804@${domain}/whatsapp_campaign?authSource=admin`;
                 }
             } catch (awsError) {
                 this.logger.warn('AWS Secrets Manager failed, using fallback connection');

@@ -55,7 +55,7 @@ export class SecretManagerService {
                 host: '13.233.66.187',
                 port: 22,
                 privateKey: pem.replace(/\\n/g, "\n"),
-                dstHost: '172.31.60.117',
+                dstHost: 'avx.prod-db.aairavx.com',
                 dstPort: 27017,
                 localHost: '127.0.0.1',
                 localPort: localPort
